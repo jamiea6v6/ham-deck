@@ -14,6 +14,12 @@ over SSH with on-device backups (`~/kernel-backup/Image.orig510` +
 modules tarball). First boot: WiFi/rk915 ✓, CH340 cable → ttyUSB0 ✓,
 audio/joypad/X11 ✓ — no regressions. BT remains clone-dongle-gated
 (btrtl init timeout; try a genuine dongle on this kernel).
+Update 2026-12-22: dongle proven good on modern kernel (RTL8761B,
+rtl8761bu_fw loads instantly on SkyNet) — BSP 5.10 btrtl predates
+8761BU support. Backport newer `btrtl.c` at next rebuild (firmware
+already in /lib/firmware/rtl_bt/ on device). Same session also
+backport `btusb.c` CSR-clone handling (force-suspend workaround —
+store CSR clone verified working on modern kernel 2026-12-22).
 
 ## Follow-up: Panfrost GL for the Mali-G31 (diagnosed 2026-12-22)
 

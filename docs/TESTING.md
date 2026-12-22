@@ -205,9 +205,22 @@ pre-expansion fallback (untouched clone source).
       mgmt.o unconditionally (no BT_MGMT symbol exists in this tree).
       Blocker is the clone Realtek dongle (6655:8771): btrtl probe hits
       `hci0 command 0x1004 tx timeout`, chip init never completes, so
-      no mgmt index is created (raw HCI ioctls still answer). Next test:
-      a different BT dongle (genuine 0bda Realtek/CSR/Intel) on the
-      CURRENT kernel — may just work with bluetoothd. USB HID
+      no mgmt index is created (raw HCI ioctls still answer).       Re-test 2026-12-22: SAME dongle initialized cleanly (mgmt
+      1 item, Powered: yes) after replug on the powered hub — init is
+      intermittent (power/reset timing). RX scans empty on HamDeck
+      (ADV+phone tests) because firmware never loads: BSP 5.10 btrtl
+      predates RTL8761BU support (chip is RTL8761B; rtl8761bu_fw.bin
+      already in /lib/firmware/rtl_bt/). Same dongle on SkyNet
+      (modern kernel) initializes instantly — fw loads, mgmt 1 item,
+      Powered: yes. Fix = backport newer btrtl.c at next kernel
+      rebuild. Store CSR-clone dongle (0a12:0001) also stalls in
+      btusb CSR setup (workarounds loop, never registers mgmt index)
+      on BSP kernel — but on SkyNet's modern kernel the same CSR
+      clone initializes cleanly (force-suspend workaround, mgmt
+      1 item, Powered: yes). Both "duds" are fine hardware; BSP
+      btusb/btrtl vintage is the sole blocker (backport next rebuild).
+      `bt-test` verdict
+      hardened to index-count + scan demo. USB HID
       keyboards meanwhile (2.4G now; Cardputer ADV as USB HID planned).
 - [ ] **Same kernel rebuild also needs `CONFIG_USB_SERIAL_CH341`:**
       CHIRP (installed, runs) can't see the CH340 programming cable
@@ -239,11 +252,12 @@ interface (CP2104 CAT + CM108 audio ✓ full), trifold USB keyboard ✓,
 Casio fx-CG10 + second Casio (MSC ✓), TI-84 Plus C + Silver (tilp2 ✓),
 joypad-mouse + volume keys ✓, RG35xxSDR port ✓, dumb-ham NanoVNA +
 tinysa-dumb (band presets, live scope) ✓.
-**Blocked by kernel (one rebuild: CH341) + clone BT dongle init:** all CH340
-devices (programming cable, (tr)uSDX CAT, uBitX CAT, DE-19 CAT, Arduino
-clones ×3) and all Bluetooth (dongles, keyboards).
-**Dead hardware:** generic R820T RTL-SDR sticks ×2 (PLL never locks on
-any host/power — replace with Blog V4).
+**Blocked by kernel (one rebuild: CH341):** all CH340 devices
+(programming cable, (tr)uSDX CAT, uBitX CAT, DE-19 CAT, Arduino
+clones ×3). Bluetooth: clone dongles init intermittently on BSP btusb
+(Realtek proven mgmt-up once; CSR stalls) — backport in rebuild.
+**Alive but misdiagnosed:** generic R820T RTL-SDR sticks ×2 (FM scan
+proof 2026-12-22; PLL warning benign — see stick bullet below).
 **Proprietary-only:** TI-Nspire family (vendor bulk, no MSC/tty).
 **Charge-only:** FNIRSI 2C53P scope USB-C.
 - [x] M5Stack Cardputer (standard): Espressif 303a:1001 USB-Serial-JTAG
@@ -427,11 +441,13 @@ any host/power — replace with Blog V4).
 - [x] Adafruit PyRuler (239a:804c, SAMD21E18 + CircuitPython 4.1):
       composite CDC+MSC+HID+Audio; REPL live on ttyACM0 (cdc_acm),
       executes code ✓. (2019 firmware — could update via drive drop.)
-- [x] RTL-SDR stick verdict (2026-12-18): generic RTL2838/R820T stick
-      is DEAD — enumerates + opens via libusb, but R820T PLL never locks
-      (hub solo, direct-plug, multiple bands/sample rates; IQ flat,
-      stdev ~1.2). Power/hub ruled out (incl. self-powered USB3 hub
-      retest 2026-12-21: identical PLL unlock, stdev 0.5). Replace with RTL-SDR Blog V4
-      (R828D+TCXO, tested-good in RG35xxSDR) — Gqrx/libusb path ready.
+- [x] RTL-SDR sticks ALIVE (verdict corrected 2026-12-22): generic
+      RTL2838/R820T ×2 both receive FM broadcast on SkyNet (rtl_power
+      peaks ~20 dB vs ~6 dB floor: 90.3/99.5/104.8/106.9 MHz…) with NO
+      antenna attached. Earlier "PLL not locked = dead" call was wrong:
+      a single PLL warning is benign (RTL-SDR Blog: normal if not
+      constantly scrolling), and narrowband IQ stdev ~0.5 with no
+      signal/antenna is just quantization. Proper test = rtl_power
+      spectrum / demod with antenna. Blog V4 still a fine upgrade.
 - [ ] `apt upgrade` — only after a full card backup (expansion gives
       room now; btrfs corruption history says backup first).

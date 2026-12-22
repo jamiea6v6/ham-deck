@@ -131,8 +131,8 @@ keyboard ✓, Casio ×2 (MSC ✓), TI-84 Plus C + Silver (tilp2 ✓),
 joypad/volume/panning ✓, RG35xxSDR (native build ✓).
 **Blocked only by drivers:** every CH340 device (pre-rebuild; now fixed
 for CH340/341 — CH343/348 would need the backport in the plan doc).
-**Dead hardware:** generic R820T SDR sticks ×2 (PLL never locks on any
-host/power — replace with Blog V4). **Proprietary-only:** TI-Nspire
+**Alive (misdiagnosed then corrected):** generic R820T SDR sticks ×2
+(FM scan proof — see end-of-file correction). **Proprietary-only:** TI-Nspire
 family. **Charge-only:** FNIRSI 2C53P USB-C.
 Audio: PA 335% + ALSA 37% mismatch caused distortion/low audio →
 reset to PA 100% + ALSA 80%, state stored. Headset mic works via
@@ -184,3 +184,10 @@ live scope), `joypad-mouse.py`, `ham-audio`, `hamdeck-tools.py` (GUI),
 - Backup before partition/kernel surgery; rollback artifacts on-device
 - RF input caution: tinySA/SDR inputs vs transmitters (attenuate!)
 - Provenance before wiping any media (household vs acquired)
+
+> **Correction (2026-12-22 evening):** the R820T sticks pronounced dead
+> in §8 are alive — `rtl_power` FM scan on SkyNet shows broadcast
+> carriers ~14 dB above floor with no antenna attached, and RTL-SDR
+> Blog confirms a single "PLL not locked" warning is normal. Verdict
+> recorded in TESTING.md; the sticks never needed replacing for basic
+> FM-band reception (antenna still required for serious weak-signal work).
