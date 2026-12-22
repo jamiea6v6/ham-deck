@@ -1,0 +1,12 @@
+[Unit]
+Description=XF40H joypad to mouse (left stick + Y/X clicks)
+After=systemd-udev-settle.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/bin/joypad-mouse.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,54 @@
+# probe4.txt — reconstructed 2026-12-17 from session tool output.
+# Original was on the (since re-imaged) SD BOOT partition. Key evidence:
+# modprobe rk915 -> Bus error (I/O error reading rk915.ko on corrupt btrfs),
+# SDIO exposes functions :1 and :2, rfkill_wlan powered the chip.
+[probe4 start] 10.90
+cmdline: root=/dev/mmcblk0p2 rootwait rw fsck.repair=yes net.ifnames=0 fbcon=rotate:0 console=/dev/ttyFIQ0 consoleblank=0 systemd.unit=multi-user.target init=/sbin/probe-init.sh max_cpufreq=1296 boot_cpufreq=1248 max_gpufreq=520 max_ddrfreq=666
+compatible: rockchip,rk3326-xf40h-linux rockchip,rk3326 
+NAME          SIZE FSTYPE LABEL
+mmcblk2       7.1G        
+|-mmcblk2p1     4M        
+|-mmcblk2p2     4M        
+|-mmcblk2p3     2G vfat   EMUELEC
+|-mmcblk2p4   512M swap   
+`-mmcblk2p5   4.6G ext4   STORAGE
+mmcblk2boot0    4M        
+mmcblk2boot1    4M        
+mmcblk0      29.1G        
+|-mmcblk0p1   256M vfat   BOOT
+|-mmcblk0p2    11G btrfs  ROOTFS
+`-mmcblk0p3   301M        
+zram0           0B        
+sdio: mmc1:0001:1
+mmc1:0001:2
+-rwxrwxrwx 1 ark ark 47K Nov 26 01:13 /lib/firmware/rk915_fw.bin
+-rwxrwxrwx 1 ark ark 17K Nov 26 01:13 /lib/firmware/rk915_patch.bin
+[modprobe rk915 starting] 11.88
+Bus error
+modprobe rk915 rc=135
+[after rk915] 12.39
+Module                  Size  Used by
+1: lo: <LOOPBACK> mtu 65536 qdisc noop state DOWN mode DEFAULT group default qlen 1000
+    link/loopback XX:XX:XX:XX:XX:XX brd XX:XX:XX:XX:XX:XX
+nl80211 not found.
+--- dmesg rk915/wifi ---
+[    0.000000] psci: PSCIv1.1 detected in firmware.
+[    2.767535] arm-scmi firmware:scmi: SCMI Notifications - Core Enabled.
+[    2.767704] arm-scmi firmware:scmi: SCMI Protocol v2.0 'rockchip:' Firmware version 0x0
+[    4.100321] arm-scmi firmware:scmi: Failed. SCMI protocol 22 not active.
+[    4.245530] dwmmc_rockchip ff380000.dwmmc: supports-rk915 property detected
+[    4.248121] arm-scmi firmware:scmi: Failed. SCMI protocol 17 not active.
+[    4.263081] [WLAN_RFKILL]: Enter rfkill_wlan_init
+[    4.263410] [WLAN_RFKILL]: Enter rfkill_wlan_probe
+[    4.263508] [WLAN_RFKILL]: can't find rockchip,grf property
+[    4.263564] [WLAN_RFKILL]: wlan_platdata_parse_dt: wifi_chip_type = rk915
+[    4.263621] [WLAN_RFKILL]: wlan_platdata_parse_dt: wifi power remain
+[    4.263676] [WLAN_RFKILL]: wlan_platdata_parse_dt: wifi power controled by gpio.
+[    4.263790] [WLAN_RFKILL]: WIFI,host_wake_irq = 5, flags = 0.
+[    4.263862] [WLAN_RFKILL]: The ref_wifi_clk not found !
+[    4.263922] [WLAN_RFKILL]: rfkill_wlan_probe: init gpio
+[    4.263974] [WLAN_RFKILL]: rfkill_set_wifi_bt_power: 1
+[    4.264022] [WLAN_RFKILL]: rockchip_wifi_power: 1
+[    4.264138] [WLAN_RFKILL]: wifi turn on power [GPIO-1-0]
+[    4.264188] [WLAN_RFKILL]: Exit rfkill_wlan_probe
+[done, exec init] 13.41

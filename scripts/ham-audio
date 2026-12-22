@@ -1,0 +1,38 @@
+#!/bin/bash
+# HamDeck audio routing helper: switch default sink/source between
+# built-in rk817 codec and USB CM108 audio (FT-817/DE-19 interfaces).
+# Usage: ham-audio [status|usb|rk817|usb-mic|rk817-mic]
+export XDG_RUNTIME_DIR=/run/user/1000
+sink_usb=$(pactl list short sinks 2>/dev/null | awk '$2 ~ /usb-C-Media/ {print $2; exit}')
+src_usb=$(pactl list short sources 2>/dev/null | awk '$2 ~ /usb-C-Media/ && $2 !~ /monitor/ {print $2; exit}')
+sink_rk=$(pactl list short sinks 2>/dev/null | awk '$2 ~ /rk817/ {print $2; exit}')
+src_rk=$(pactl list short sources 2>/dev/null | awk '$2 ~ /rk817/ && $2 !~ /monitor/ {print $2; exit}')
+case "${1:-status}" in
+  status)
+    pactl info 2>/dev/null | grep -E "Default Sink|Default Source"
+    echo "rk817 sink:  $sink_rk"
+    echo "usb sink:    ${sink_usb:-<none plugged>}"
+    echo "rk817 src:   $src_rk"
+    echo "usb src:     ${src_usb:-<none plugged>}"
+    amixer -c0 sget "Capture MIC Path" 2>/dev/null | grep Item0
+    echo "ALSA nodes: rk817=hw:0,0  usb=$(aplay -l 2>/dev/null | grep -iE '^card [0-9]+:.*USB' | head -1)"
+    ;;
+  usb|usb-mic)
+    [ -n "$sink_usb" ] && pactl set-default-sink "$sink_usb"
+    [ -n "$src_usb" ] && pactl set-default-source "$src_usb"
+    echo "USB interface audio (CM108) is now default sink+source"
+    ;;
+  rk817)
+    [ -n "$sink_rk" ] && pactl set-default-sink "$sink_rk"
+    [ -n "$src_rk" ] && pactl set-default-source "$src_rk"
+    echo "Built-in rk817 is now default sink+source"
+    echo "NOTE: rk817 mic via PulseAudio source records silence (path mapping) —"
+    echo "for headset-mic capture use ALSA hw:0,0 in the app (see rk817-mic)."
+    ;;
+  rk817-mic)
+    amixer -c0 sset "Capture MIC Path" "Hands Free Mic" >/dev/null 2>&1
+    [ -n "$src_rk" ] && pactl set-default-source "$src_rk"
+    echo "rk817 headset mic path armed (Hands Free Mic). Use ALSA hw:0,0 in app."
+    ;;
+  *) echo "usage: ham-audio [status|usb|rk817|usb-mic|rk817-mic]" ;;
+esac

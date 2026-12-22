@@ -1,0 +1,11 @@
+[Unit]
+Description=Early bootlog snapshot loop v3
+DefaultDependencies=no
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/bootlog-capture3.sh
+
+[Install]
+WantedBy=sysinit.target

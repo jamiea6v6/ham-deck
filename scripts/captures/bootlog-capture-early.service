@@ -1,0 +1,11 @@
+[Unit]
+Description=Early bootlog snapshot loop
+After=local-fs.target systemd-journald.service
+Wants=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/bootlog-capture2.sh
+
+[Install]
+WantedBy=basic.target

@@ -1,0 +1,10 @@
+[Unit]
+Description=Bootlog capture to BOOT partition
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/bootlog-capture.sh
+
+[Install]
+WantedBy=multi-user.target

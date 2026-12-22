@@ -1,0 +1,208 @@
+=== probe2 Thu Dec 17 01:11:47 EST 2026 ===
+=== cmdline ===
+root=/dev/mmcblk0p2 rootwait rw fsck.repair=yes net.ifnames=0 fbcon=rotate:0 console=/dev/ttyFIQ0 consoleblank=0 systemd.unit=multi-user.target init=/sbin/probe-init.sh max_cpufreq=1296 boot_cpufreq=1248 max_gpufreq=520 max_ddrfreq=666
+
+=== compatible ===
+rockchip,rk3326-xf40h-linux rockchip,rk3326 
+=== model ===
+XiFan XF40H 
+=== mmc devices ===
+total 0
+lrwxrwxrwx 1 root root 0 Dec 17 01:11 mmc0:0001 -> ../../../devices/platform/ff370000.dwmmc/mmc_host/mmc0/mmc0:0001
+lrwxrwxrwx 1 root root 0 Dec 17 01:11 mmc1:0001 -> ../../../devices/platform/ff380000.dwmmc/mmc_host/mmc1/mmc1:0001
+--- /sys/bus/mmc/devices/mmc0:0001 ---
+type=SD
+name=00000
+uevent:
+DRIVER=mmcblk
+MMC_TYPE=SD
+MMC_NAME=00000
+MODALIAS=mmc:block
+--- /sys/bus/mmc/devices/mmc1:0001 ---
+type=SDIO
+name=
+uevent:
+MMC_TYPE=SDIO
+SDIO_ID=0296:5348
+SDIO_REVISION=0.0
+=== block devs ===
+brw------- 1 root root 179, 0 Dec 17 01:11 /dev/mmcblk0
+brw------- 1 root root 179, 1 Dec 17 01:11 /dev/mmcblk0p1
+brw------- 1 root root 179, 2 Dec 17 01:11 /dev/mmcblk0p2
+brw------- 1 root root 179, 3 Dec 17 01:11 /dev/mmcblk0p3
+=== lsblk ===
+NAME         SIZE FSTYPE LABEL
+mmcblk0     29.1G        
+|-mmcblk0p1  256M vfat   BOOT
+|-mmcblk0p2   11G btrfs  ROOTFS
+`-mmcblk0p3  301M        
+zram0          0B        
+=== /proc/partitions ===
+major minor  #blocks  name
+
+   1        0       4096 ram0
+ 179        0   30535680 mmcblk0
+ 179        1     262144 mmcblk0p1
+ 179        2   11534336 mmcblk0p2
+ 179        3     308224 mmcblk0p3
+=== try mount all partitions ===
+### /dev/mmcblk0p1 ###
+### /dev/mmcblk0p2 ###
+MOUNTED /dev/mmcblk0p2
+total 472500
+drwxrwxrwx 1 ark  ark        156 Nov 26 01:16 .
+drwxr-xr-x 1 root root        18 Dec 17 01:11 ..
+lrwxrwxrwx 1 root root         7 Jul 17 13:05 bin -> usr/bin
+drwxr-xr-x 1 root root       110 Dec 17 01:05 boot
+drwxr-xr-x 1 root root         0 Nov 18 01:18 dev
+drwxrwxrwx 1 ark  ark       3276 Nov 26 01:16 etc
+drwxrwxrwx 1 ark  ark          6 Nov 18 01:18 home
+lrwxrwxrwx 1 root root         7 Jul 17 13:05 lib -> usr/lib
+drwxr-xr-x 1 root root         0 Nov 18 01:18 media
+drwxr-xr-x 1 root root       954 Nov 18 01:18 meson
+drwxr-xr-x 1 root root        18 Dec 17 01:11 mnt
+drwxrwxrwx 1 ark  ark        684 Nov 26 01:16 opt
+dr-xr-xr-x 1 root root         0 Nov 18 01:18 proc
+drwxr-xr-x 1 root root         0 Nov 18 01:18 roms
+-rwxrwxrwx 1 root root 483809280 Nov 26 01:16 roms.tar
+drwx------ 1 root root        50 Nov 18 01:18 root
+drwxr-xr-x 1 root root       140 Nov 18 01:18 run
+lrwxrwxrwx 1 root root         8 Jul 17 13:05 sbin -> usr/sbin
+drwxr-xr-x 1 root root         0 Nov 18 01:18 srv
+dr-xr-xr-x 1 root root         0 Nov 18 01:18 sys
+drwxrwxrwt 1 root root        30 Nov 18 01:18 tmp
+drwxrwxrwx 1 ark  ark         84 Nov 18 01:18 usr
+drwxr-xr-x 1 root root        90 Nov 18 01:18 var
+/mnt/emmc/meson/.mypy.ini
+/mnt/emmc/opt/hypseus-singe/hypinput_gamepad.ini
+/mnt/emmc/opt/mupen64plus/Glide64mk2.ini
+/mnt/emmc/opt/mupen64plus/InputAutoCfg.ini
+/mnt/emmc/opt/mupen64plus/RiceVideoLinux.ini
+/mnt/emmc/opt/mupen64plus/mupen64plus.ini
+/mnt/emmc/usr/bin/systemd-firstboot
+### /dev/mmcblk0p3 ###
+=== copy running dt ===
+=== dmesg mmc/emmc/sdio ===
+[    0.000000] Kernel command line: root=/dev/mmcblk0p2 rootwait rw fsck.repair=yes net.ifnames=0 fbcon=rotate:0 console=/dev/ttyFIQ0 consoleblank=0 systemd.unit=multi-user.target init=/sbin/probe-init.sh max_cpufreq=1296 boot_cpufreq=1248 max_gpufreq=520 max_ddrfreq=666
+[    4.244244] dwmmc_rockchip ff370000.dwmmc: No normal pinctrl state
+[    4.244335] dwmmc_rockchip ff370000.dwmmc: No idle pinctrl state
+[    4.244526] dwmmc_rockchip ff370000.dwmmc: IDMAC supports 32-bit address mode.
+[    4.244630] dwmmc_rockchip ff370000.dwmmc: Using internal DMA controller.
+[    4.244666] dwmmc_rockchip ff380000.dwmmc: No normal pinctrl state
+[    4.244698] dwmmc_rockchip ff370000.dwmmc: Version ID is 270a
+[    4.244746] dwmmc_rockchip ff380000.dwmmc: No idle pinctrl state
+[    4.244877] dwmmc_rockchip ff370000.dwmmc: DW MMC controller at irq 30,32 bit host data width,256 deep fifo
+[    4.244965] dwmmc_rockchip ff380000.dwmmc: IDMAC supports 32-bit address mode.
+[    4.245057] dwmmc_rockchip ff380000.dwmmc: Using internal DMA controller.
+[    4.245127] dwmmc_rockchip ff380000.dwmmc: Version ID is 270a
+[    4.245243] dwmmc_rockchip ff380000.dwmmc: DW MMC controller at irq 31,32 bit host data width,256 deep fifo
+[    4.245556] dwmmc_rockchip ff380000.dwmmc: supports-rk915 property detected
+[    4.245656] dwmmc_rockchip ff370000.dwmmc: Got CD GPIO
+[    4.245843] dwmmc_rockchip ff380000.dwmmc: allocated mmc-pwrseq
+[    4.246009] mmc_host mmc1: card is non-removable.
+[    4.258705] mmc_host mmc0: Bus speed (slot 0) = 400000Hz (slot req 400000Hz, actual 400000HZ div = 0)
+[    4.329609] mmc0: error -84 whilst initialising SD card
+[    4.347449] mmc_host mmc0: Bus speed (slot 0) = 300000Hz (slot req 300000Hz, actual 300000HZ div = 0)
+[    4.427393] mmc0: error -84 whilst initialising SD card
+[    4.446032] mmc_host mmc0: Bus speed (slot 0) = 200000Hz (slot req 200000Hz, actual 200000HZ div = 0)
+[    4.466794] mmc_host mmc1: Bus speed (slot 0) = 400000Hz (slot req 400000Hz, actual 400000HZ div = 0)
+[    4.520606] mmc_host mmc1: Bus speed (slot 0) = 50000000Hz (slot req 50000000Hz, actual 50000000HZ div = 0)
+[    4.527113] mmc1: new high speed SDIO card at address 0001
+[    4.547480] mmc_host mmc0: Bus speed (slot 0) = 150000000Hz (slot req 150000000Hz, actual 150000000HZ div = 0)
+[    4.666030] dwmmc_rockchip ff370000.dwmmc: Successfully tuned phase to 360
+[    4.666091] mmc0: new ultra high speed SDR104 SDHC card at address 0001
+[    4.667974] mmcblk0: mmc0:0001 00000 29.1 GiB 
+[    4.672064]  mmcblk0: p1 p2 p3
+[    7.592546] BTRFS: device label ROOTFS devid 1 transid 19 /dev/mmcblk0p2 scanned by (udev-worker) (180)
+[    7.920790] BTRFS info (device mmcblk0p2): using crc32c (crc32c-generic) checksum algorithm
+[    7.920905] BTRFS info (device mmcblk0p2): flagging fs with big metadata feature
+[    7.920964] BTRFS info (device mmcblk0p2): disk space caching is enabled
+[    7.921018] BTRFS info (device mmcblk0p2): has skinny extents
+[    7.944360] BTRFS info (device mmcblk0p2): enabling ssd optimizations
+[   11.452235] FAT-fs (mmcblk0p1): utf8 is not a recommended IO charset for FAT filesystems, filesystem will be case sensitive!
+[   12.788327] FAT-fs (mmcblk0p3): utf8 is not a recommended IO charset for FAT filesystems, filesystem will be case sensitive!
+[   12.789256] exFAT-fs (mmcblk0p3): invalid boot record signature
+[   12.789330] exFAT-fs (mmcblk0p3): failed to read boot sector
+[   12.789380] exFAT-fs (mmcblk0p3): failed to recognize exfat type
+=== dmesg tail ===
+[    5.125486] rockchip-drm display-subsystem: [drm] fb0: rockchipdrmfb frame buffer device
+[    5.126878] [drm] Initialized rockchip 3.0.0 20140818 for display-subsystem on minor 0
+[    5.127465] rockchip-drm display-subsystem: [drm] run display error_event monitor
+[    5.128856] mali ff400000.gpu: Kernel DDK version g29p1-12eac0
+[    5.128936] input: rg351-keys as /devices/platform/rg351-keys/input/input1
+[    5.129520] mali ff400000.gpu: bin=0
+[    5.129611] mali ff400000.gpu: Failed to get gpu_leakage
+[    5.129670] mali ff400000.gpu: pvtm = 50132, form pvtm_value
+[    5.129741] mali ff400000.gpu: pvtm-volt-sel=1
+[    5.130730] rockchip-dmc dmc: bin=0
+[    5.130738] mali ff400000.gpu: boot OPP ceiling 520 MHz disabled 1 higher OPPs
+[    5.130752] mali ff400000.gpu: avs=0
+[    5.130805] rockchip-dmc dmc: Failed to get ddr_leakage
+[    5.130903] W : [File] : drivers/gpu/arm/bifrost/platform/rk/mali_kbase_config_rk.c; [Line] : 143; [Func] : kbase_platform_rk_init(); power-off-delay-ms not available.
+[    5.130931] rockchip-dmc dmc: pvtm = 50132, form pvtm_value
+[    5.131074] rockchip-dmc dmc: pvtm-volt-sel=1
+[    5.131762] mali ff400000.gpu: Register LUT 00070000 initialized for GPU arch 0x00070009
+[    5.131876] mali ff400000.gpu: GPU identified as 0x3 arch 7.0.9 r0p0 status 0
+[    5.131973] rockchip-dmc dmc: boot OPP ceiling 666 MHz disabled 3 higher OPPs
+[    5.132034] rockchip-dmc dmc: avs=0
+[    5.132093] rockchip-dmc dmc: current ATF version 0x106!
+[    5.132142] rockchip-dmc dmc: read tf version 0x106!
+[    5.132193] mali ff400000.gpu: No priority control manager is configured
+[    5.132254] mali ff400000.gpu: Large page allocation set to false after hardware feature check
+[    5.132782] mali ff400000.gpu: No memory group manager is configured
+[    5.134497] rockchip-dmc dmc: failed to get vop bandwidth to dmc rate
+[    5.134509] mali ff400000.gpu: l=0 h=2147483647 hyst=5000 l_limit=0 h_limit=0 h_table=0
+[    5.134645] rockchip-dmc dmc: failed to get vop pn to msch rl
+[    5.134928] rockchip-dmc dmc: l=-2147483648 h=2147483647 hyst=0 l_limit=0 h_limit=0 h_table=0
+[    5.135191] mali ff400000.gpu: Using configured power model mali-simple-power-model, and fallback mali-simple-power-model
+[    5.136331] mali ff400000.gpu: Probed as mali0
+[    5.164330] devfreq dmc: Couldn't update frequency transition information.
+[    5.168270] rk817-codec rk817-codec: rk817_probe: chip_name:0x81, chip_ver:0x75
+[    5.175666] input: rockchip,rk817-codec Headphones as /devices/platform/rk817-sound/sound/card0/input2
+[    5.179133] odroidgo3_joypad odroidgo3-joypad: joypad_parse_axes_config: invert-absx=1, invert-absy=1, invert-absrx=0, invert-absry=0, skip-absr=0, skip-absl=0, stick-switch=0
+[    5.179461] odroidgo3_joypad odroidgo3-joypad: amux-en-gpios not configured; leaving MUX EN unchanged
+[    5.180102] odroidgo3_joypad odroidgo3-joypad: joypad_dt_parse: adc axis cnt=4, gpio button cnt=17
+[    5.180219] odroidgo3_joypad odroidgo3-joypad: rumble via GPIO: gpio=102 active_low=0
+[    6.186365] odroidgo3_joypad odroidgo3-joypad: joypad_input_setup : SCALE = 2, ABS min = -1800, max = 1800, fuzz = 32, flat = 32, deadzone = 64
+[    6.186517] odroidgo3_joypad odroidgo3-joypad: joypad_input_setup : adc tuning_p = 200, adc_tuning_n = 200
+
+[    6.186632] odroidgo3_joypad odroidgo3-joypad: joypad_input_setup : SCALE = 2, ABS min = -1800, max = 1800, fuzz = 32, flat = 32, deadzone = 64
+[    6.186750] odroidgo3_joypad odroidgo3-joypad: joypad_input_setup : adc tuning_p = 200, adc_tuning_n = 200
+
+[    6.186862] odroidgo3_joypad odroidgo3-joypad: joypad_input_setup : SCALE = 2, ABS min = -1800, max = 1800, fuzz = 32, flat = 32, deadzone = 64
+[    6.186980] odroidgo3_joypad odroidgo3-joypad: joypad_input_setup : adc tuning_p = 200, adc_tuning_n = 200
+
+[    6.187093] odroidgo3_joypad odroidgo3-joypad: joypad_input_setup : SCALE = 2, ABS min = -1800, max = 1800, fuzz = 32, flat = 32, deadzone = 64
+[    6.187210] odroidgo3_joypad odroidgo3-joypad: joypad_input_setup : adc tuning_p = 200, adc_tuning_n = 200
+
+[    6.187326] odroidgo3_joypad odroidgo3-joypad: Boost = 0, 0
+[    6.187981] input: GO-Super Gamepad as /devices/platform/odroidgo3-joypad/input/input3
+[    6.456669] odroidgo3_joypad odroidgo3-joypad: joypad_open: opened
+[    6.458138] odroidgo3_joypad odroidgo3-joypad: joypad_probe : probe success
+[    6.460700] clk: Disabling unused clocks
+[    6.462211] rockchip-pm rockchip-suspend: not set pwm-regulator-config
+[    6.462987] rockchip-suspend not set sleep-mode-config for mem-lite
+[    6.463063] rockchip-suspend not set wakeup-config for mem-lite
+[    6.463143] rockchip-suspend not set sleep-mode-config for mem-ultra
+[    6.463213] rockchip-suspend not set wakeup-config for mem-ultra
+[    6.465469] ALSA device list:
+[    6.465540]   #0: rockchip,rk817-codec
+[    6.468353] Freeing unused kernel memory: 2368K
+[    6.468622] Run /init as init process
+[    6.468683]   with arguments:
+[    6.468695]     /init
+[    6.468706]   with environment:
+[    6.468717]     HOME=/
+[    6.468728]     TERM=linux
+[    7.592546] BTRFS: device label ROOTFS devid 1 transid 19 /dev/mmcblk0p2 scanned by (udev-worker) (180)
+[    7.920790] BTRFS info (device mmcblk0p2): using crc32c (crc32c-generic) checksum algorithm
+[    7.920905] BTRFS info (device mmcblk0p2): flagging fs with big metadata feature
+[    7.920964] BTRFS info (device mmcblk0p2): disk space caching is enabled
+[    7.921018] BTRFS info (device mmcblk0p2): has skinny extents
+[    7.944360] BTRFS info (device mmcblk0p2): enabling ssd optimizations
+[   11.452235] FAT-fs (mmcblk0p1): utf8 is not a recommended IO charset for FAT filesystems, filesystem will be case sensitive!
+[   12.788327] FAT-fs (mmcblk0p3): utf8 is not a recommended IO charset for FAT filesystems, filesystem will be case sensitive!
+[   12.789256] exFAT-fs (mmcblk0p3): invalid boot record signature
+[   12.789330] exFAT-fs (mmcblk0p3): failed to read boot sector
+[   12.789380] exFAT-fs (mmcblk0p3): failed to recognize exfat type
+=== done ===
