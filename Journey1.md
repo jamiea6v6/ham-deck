@@ -10,7 +10,7 @@
 ## 0. Starting point (2026-12-17)
 
 Ultraball/XiFan XF40H (RK3326, 1GB, 720×720) running stock EmuELEC from
-internal eMMC (~8GB, EH8EE8). On LAN at 192.168.1.x but every port
+internal eMMC (~8GB, EH8EE8). On LAN at 192.168.1.XXX but every port
 closed — no shell. Goal: boot a general-purpose Debian-class OS from
 microSD (dArkOS) instead of the emulator appliance. First build attempt
 used wrong guidance from a prior session (real `build_image.sh` needs a
@@ -80,7 +80,7 @@ fixed on the way:
 - `getty@tty1` is **disabled** in the image (ES owns tty1) → enabled +
   autologin override (with literal `linux`, not `$TERM`)
 - `/etc/shadow` had **no ark/root entries** (firstboot normally creates
-  them) → added, password `ark`
+  them) → added, password `********`
 - `systemd-journal` **user missing** → persistent journal never wrote;
   added user, journal now captures every boot
 
@@ -148,31 +148,84 @@ live scope), `joypad-mouse.py`, `ham-audio`, `hamdeck-tools.py` (GUI),
 `run-rg35xxsdr.sh`, `panning-toggle`, `cheese-llvmpipe` /
 `pavucontrol-llvmpipe` wrappers (Mali-G31 GL workaround).
 
-## 10. Use-case list (what the HamDeck is *for*)
+## 10. Use-case roadmap (what the HamDeck is *for*)
 
-1. **Field antenna tuning** — NanoVNA + dumb-ham SWR (color-coded)
-2. **HF digital modes** — WSJT-X/FLDigi via FT-817 interface (CAT+audio ✓),
-   (tr)uSDX via analog audio + VOX, G106 via DE-19 (audio ✓, CAT now ✓)
-3. **Band scope before transmitting** — TinySA live band presets,
-   check activity/harmonics (attenuated!) before hooking the radio
-4. **Online SDR listening** — RG35xxSDR (joypad-native) + Firefox WebSDR
-5. **Bench instruments** — logic analyzer (PulseView/sigrok), analyzers,
-   calculator file transfer (Casio MSC, TI tilp)
-6. **MCU hacking** — serial consoles (ESP32-S3 ×2, RP2040 ×2, SAMD21 ×2,
-   AVR via avrdude/USBtiny), flashing via BOOTSEL/UF2 drag-drop
-7. **Packet radio (planned)** — USB-audio TNC: Dire Wolf + CM108 dongle
-   cabled Kenwood-style to handhelds, or FT-817 DIY interface as-is;
-   KISS software TNC, no hardware TNC needed
-8. **Field astro** — KStars skychart + user-added satellite tracker,
-   camera (Cheese) for visual logs; SSTV RX/TX via soundcard apps
-9. **Remote admin from the couch** — SSH from SkyNet, Proxmox/Pi Connect
-   via Firefox (blank-start, DDG default, tracking-strict, uBlock)
+Status tags: **[ready]** works today · **[next]** needs live test ·
+**[idea]** future project. (Mirror of the skeleton in
+`docs/TESTING.md` — this section is the presentation roadmap.)
+
+- [ready] **Field antenna tuning** — NanoVNA + dumb-ham SWR sweeps
+  (color-coded limits, center/span presets, no PC needed)
+- [ready] **Bench RF analysis** — TinySA via Saver + tinysa-dumb band
+  scope (160m–70cm presets, live mode); Saleae Logic via PulseView
+- [next] **HF digital modes** — FT-817 interface (CP2104 CAT + CM108
+  audio) → WSJT-X/FLDigi decode with real antenna (FT8 first);
+  (tr)uSDX via analog audio + VOX, G106 via DE-19 (audio ✓, CAT now ✓)
+- [next] **Analog CW listening / DSP** — radio audio in (CM108/rk817)
+  → fldigi narrow filters / sox bandpass / Carla → speaker
+  (wired now, BT A2DP after dongle backport)
+- [next] **Voice operating (FM/SSB)** — headset mic (direct ALSA) or
+  CM108 interface; VOX PTT on unmodified rigs, CAT PTT via flrig
+- [idea] **Packet radio** — Dire Wolf soundcard TNC via CM108 +
+  Kenwood-style cable to handhelds; FT-817 DIY interface as-is is the
+  ready-made test path
+- [idea] **SSTV** — QSSTV RX/TX with Minolta camera snapshots as images
+- [ready] **Online SDR listening** — RG35xxSDR (streaming receivers +
+  local dongle FM ✓) and Firefox WebSDR (blank-start, DDG default,
+  tracking-strict, uBlock pending install)
+- [next] **DV internet voice** — DroidStar installed (2026-12-23,
+  native Qt6 build; AMBEServer/BlueDV-on-Windows path on hold) +
+  ThumbDV; GUI config + live DMR/D-STAR/Fusion test pending
+- [next] **10. OBD-II Bluetooth monitoring** — VeePeak OBDCheck BLE+
+  in the 2002 Miata: scan/record GATT services first, then
+  python-obd + bleak ELM327 session (RPM/coolant/VIN); BLE range
+  with HamDeck near the car (see OBD-II test bullet in TESTING.md)
+- [next] **11. Audio DSP for HF modes** — radio audio via the
+  CM108/FTDI digital interface → bandpass / noise reduction /
+  notch (sox / fldigi / Carla) → speaker or decoder; aimed at
+  SSB/HF weak-signal intelligibility, complementing the CW DSP
+  case above
+- [next] **Satellite / astro fieldwork** — Gpredict (TLEs, gpsd),
+  KStars skychart; rig Doppler via hamlib/flrig once radio tests pass
+- [ready] **MCU bench & hacking** — serial consoles (ESP32-S3 ×2,
+  RP2040 ×2, SAMD21 ×2), Trinket flashing (avrdude), Debug Probe
+  (CDC + CMSIS-DAP), CH340 boards post-rebuild
+- [ready] **Calculator file transfer** — Casio mass storage,
+  TI-84 C/Silver via tilp2 DirectLink
+- [next] **Walkie-talkie programming** — CHIRP + RepeaterBook CSV
+  geo-sorted by gpsd position → channel writes over CH340/CP210x
+  cables; DMR via dmrconf source build
+- [idea] **ADV multifunction node** — Cardputer ADV as keyboard/mouse
+  (accel), LoRa/MeshCore node, GPS bridge (LoRa cap), weather-sensor
+  GPIO frontend; transports: USB today, WiFi UDP next, BLE later
+- [idea] **Position & weather** — GPS puck → gpsd (Gpredict/KStars/
+  sensor logs); BME280-class sensors logged + tiny local web summary
+- [ready] **Field internet** — home WiFi, phone hotspot ✓ (join
+  tested), Android USB tether (RNDIS built-in, untested); iPhone USB
+  needs ipheth in next kernel build
 
 ## 11. Open threads
 
-- Panfrost GL rebuild (A/B vs kbase) — plan in KERNEL-REBUILD-PLAN.md
-- Genuine BT dongle test (store run) → breaks the BT question open
-- FTDI physical device test (module present, none plugged yet)
+- Panfrost GL rebuild — kernel fix DONE (2026-12-23, v3): BSP
+  devfreq_cooling NULL power_ops deref + uppercase IRQ-name fallback
+  fixed; panfrost initializes with no oops and EGL reports
+  Mali-G31 (Panfrost). X11 GLX still llvmpipe (Mesa loader can't pair
+  VOP card0 with renderD129) — plain GL apps launch via auto-fallback
+  without wrappers now; GPU clock stuck at 200 MHz lowest OPP
+  (regulator voltage set fails). Wayland/multi-GPU is the remaining
+  route for true hardware GLX if wanted
+- BT dongle test (former bullet 2) — DONE for current scope
+  (2026-12-22): patched btusb/btrtl dongles init, firmware loads,
+  mgmt index present, inquiry/RX proven, Cardputer ADV
+  paired/bonded/trusted/connected as UHID keyboard/mouse
+  (typing verified after ADV power-cycle; login autostart via
+  ~/.icewm/autostart — the startx/IceWM session ignores XDG
+  autostart, which initially left blueman-applet/onboard
+  unstarted). A2DP not in this scope.
+- FTDI physical device test (former bullet 3) — DONE (2026-12-22):
+  actual FTDI device tested with the USB codec (CM108) dongle in
+  the digital-radio-modes path. Live on-air decode remains under
+  the radio live tests below.
 - CH343/CH348 backport only if such a board surfaces
 - Radio live tests: FT-817 CAT via flrig, (tr)uSDX/G106 CAT post-rebuild
 - Packet (Dire Wolf) bench test; Cardputer ADV mic-over-USB would need

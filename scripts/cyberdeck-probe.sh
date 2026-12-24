@@ -18,7 +18,7 @@ echo "--- dmesg rk915 (tail) ---"; dmesg 2>/dev/null | grep -i -E "rk915|wlan|fi
 echo "--- journal wifi/nm (this boot) ---"
 journalctl -b --no-pager 2>/dev/null | grep -i -E "NetworkManager|wpa_supplicant|wlan0" | tail -40
 echo "--- ping gateway/dns ---"
-ping -c1 -W2 192.168.1.x 2>&1 | tail -2
+ping -c1 -W2 192.168.1.XXX 2>&1 | tail -2
 ping -c1 -W2 deb.debian.org 2>&1 | tail -2
 echo "--- done ---"
 } > "$OUT" 2>&1

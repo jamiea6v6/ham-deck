@@ -1,0 +1,54 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 614eaa3..afe71a3 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -6,7 +6,7 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
+ if(IOS)
+     find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Multimedia Network Quick QuickControls2)
+ else()
+-    find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Multimedia Network Quick QuickControls2 SerialPort CorePrivate)
++    find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Multimedia Network Quick QuickControls2 SerialPort)
+ endif()
+ 
+ qt_standard_project_setup(REQUIRES 6.5)
+diff --git a/audioengine.cpp b/audioengine.cpp
+index 5932d94..c3c6c21 100644
+--- a/audioengine.cpp
++++ b/audioengine.cpp
+@@ -18,6 +18,7 @@
+ #include "audioengine.h"
+ #include <QDebug>
+ #include <cmath>
++#include <QSpan>
+ 
+ #if defined (Q_OS_MACOS) || defined(Q_OS_IOS)
+ #define MACHAK 1
+@@ -154,7 +155,15 @@ void AudioEngine::start_capture()
+     setIOSAudioSessionCategory();
+ #endif
+     //m_in = new QAudioSource(m_indevice, m_informat, this);
+-    m_in->start([this](QSpan<const int16_t> buffer) {
++    // Local port for Qt 6.8 (Debian): QAudioSource callback start() is
++    // Qt >= 6.9; use the classic QIODevice readyRead pull model with
++    // identical enqueue/resample logic.
++    QIODevice *dev = m_in->start();
++    connect(dev, &QIODevice::readyRead, this, [this, dev]() {
++        QByteArray data = dev->readAll();
++        const int16_t *raw = reinterpret_cast<const int16_t *>(data.constData());
++        qsizetype count = data.size() / static_cast<qsizetype>(sizeof(int16_t));
++        QSpan<const int16_t> buffer(raw, count);
+         if(MACHAK){
+             std::vector<int16_t> samples;
+             for (int16_t sample : buffer) {
+@@ -182,7 +191,10 @@ void AudioEngine::stop_capture()
+ void AudioEngine::start_playback()
+ {
+     // Only start if stopped or suspended - IdleState and ActiveState mean already started
+-    if (m_out->state() == QAudio::StoppedState || m_out->state() == QAudio::SuspendedState) {
++    // Local patch: Qt6 FFmpeg backend goes Idle after buffer drain between
++    // overs and start() is required to resume; without it RX audio drops
++    // after the first transmission until a TX resets playback.
++    if (m_out->state() == QAudio::StoppedState || m_out->state() == QAudio::SuspendedState || m_out->state() == QAudio::IdleState) {
+         m_outdev = m_out->start();
+ 	}
+ }

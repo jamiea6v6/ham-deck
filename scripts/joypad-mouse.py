@@ -5,8 +5,8 @@ Runs as root via joypad-mouse.service. Grabs both input devices."""
 import time, threading, subprocess, select
 from evdev import InputDevice, UInput, ecodes, list_devices
 
-DEADZONE = 320
-MAXSPEED = 7.0  # px per 10ms tick at full deflection
+DEADZONE = 350
+MAXSPEED = 5.0  # px per 10ms tick at full deflection
 VOL_STEP = "+5%"
 VOL_REPEAT = 0.12
 
@@ -117,6 +117,20 @@ def main():
                         ui.write(ecodes.EV_KEY, ecodes.BTN_RIGHT, event.value); ui.syn()
                     elif event.code == 547:    # BTN_THUMB_L (L3, if wired)
                         ui.write(ecodes.EV_KEY, ecodes.BTN_LEFT, event.value); ui.syn()
+                    elif event.code == 705 and event.value == 1:  # START (TRIGGER_HAPPY2) toggles big desktop (panning)
+                        subprocess.Popen(
+                            ["runuser", "-u", "ark", "--", "/usr/local/bin/panning-toggle"],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    elif event.code == 704 and event.value == 1:  # SELECT (TRIGGER_HAPPY1) toggles onboard via D-Bus
+                        subprocess.Popen(
+                            ["runuser", "-u", "ark", "--", "env",
+                             "DISPLAY=:0", "XAUTHORITY=/home/ark/.Xauthority",
+                             "XDG_RUNTIME_DIR=/run/user/1000",
+                             "gdbus", "call", "--session",
+                             "--dest", "org.onboard.Onboard",
+                             "--object-path", "/org/onboard/Onboard/Keyboard",
+                             "--method", "org.onboard.Onboard.Keyboard.ToggleVisible"],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except OSError as e:
             print(f"joypad-mouse: device lost ({e}), retrying", flush=True)
         finally:

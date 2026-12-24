@@ -22,7 +22,7 @@ Add results inline with dates as they're obtained.
 
 ## Network / SSH
 
-- [ ] Confirm DHCP lease: read `wifi/example-WiFi.nmconnection` preseed took
+- [ ] Confirm DHCP lease: read `wifi/att7ekx62b.nmconnection` preseed took
       effect (NetworkManager autoconnect). Lease files:
       `/var/lib/NetworkManager/*.lease` on the card after a boot.
 - [ ] SSH: preseeded via manual symlink + WiFi preseed, but no host
@@ -147,6 +147,30 @@ tweaks; skip STT initially — onnxruntime sherpa models are heavy for
 required). Zero-effort equivalents already on the cyberdeck: Firefox for
 WebSDR clients, Gqrx for the local dongle.
 
+**SDRg35xx (superogira) port candidate (2026-12-23):** Go RTL-SDR
+receiver + decoder suite for Anbernic RG35XX Plus/H (H700): builtin
+FT8/CW/RTTY/WEFAX/SSTV/AIS/APRS/ADS-B-RF decoders, optional neural
+CW (DeepCW ONNX sidecar) + ft8ts Node sidecar, LAN web control,
+rtl_tcp network/USB-dongle sources, IQ sharing. GPL-3.0. Not
+drop-in on XF40H: fb0 framebuffer UI (runs outside X11 like ES;
+`SDR_FB_W/H` env overrides exist), input hardcoded to ANBERNIC
+evdev name + RG35XX button codes (ours: GO-Super pad, dpad
+544–547, Select/Start 704/705, no Menu — needs measured remap),
+builds need Go 1.27 (CGO off, arm64). In our favor: audio is an
+aplay/mpv subprocess, the rtl_tcp sidecar can be replaced by our
+patched rtl_tcp, target class matches (H700 vs RK3326, 1GB; expect
+slower decode bursts, leave ADS-B-RF/neural sidecars off
+initially). Verdict: WATCH/EXPERIMENT — a small evening port
+(input remap + tty launcher), not a rewrite. Zero-port path too:
+run it on real RG35XX hardware and drive the LAN web panel from
+HamDeck's browser. Trend note: small-device SDRs are absorbing
+decoders (FT8/CW/APRS/AIS/ADS-B) into the receiver app — expect
+more candidates in this class. Jamie will likely own an H700
+(RG35XX Plus/H class) eventually; revisit then as a
+native-hardware candidate. Source assessed 2026-12-23 (shallow
+clone inspection: `internal/input` ANBERNIC match + code map,
+`internal/ui/fbdev_linux.go`, `internal/audio` aplay backend).
+
 ## eMMC stock-OS backup — DONE (2026-12-18)
 
 Internal eMMC (mmcblk2, EH8EE8 7.1G) imaged partition-by-partition.
@@ -174,10 +198,11 @@ pre-expansion fallback (untouched clone source).
       required, xterm launches `-class UXTerm` so `XTerm*` never matches),
       black/green + ANSI palette, 52×26 @15pt geometry. lxappearance +
       xsettingsd installed for GUI tweaking. Oversized-window escape:
-      `panning-toggle` (Super+P / Alt+Ctrl+P / Programs menu) switches
-      720×720 ↔ 1440×1440 RandR panning on demand (default 720; panning
-      moves the taskbar to the virtual bottom — toggle back when done).
-- [x] Accounts: shadow entries added for ark/root (pw `ark`) —
+      `panning-toggle` (Super+P / Alt+Ctrl+P / Programs menu / Start
+      button code 705 via joypad-mouse) switches 720×720 ↔ 1440×1440
+      RandR panning on demand (default 720; panning moves the taskbar
+      to the virtual bottom — toggle back when done).
+- [x] Accounts: shadow entries added for ark/root (pw `********`) —
       firstboot/clone normally provisions them; `systemd-journal` user
       added (persistent journal now works).
 - [x] Firefox works: `mali-select` symlinked `libwayland-egl.so.1 →
@@ -220,8 +245,19 @@ pre-expansion fallback (untouched clone source).
       1 item, Powered: yes). Both "duds" are fine hardware; BSP
       btusb/btrtl vintage is the sole blocker (backport next rebuild).
       `bt-test` verdict
-      hardened to index-count + scan demo. USB HID
+      hardened to index-count + scan demo. Hot-test 2026-12-22:
+      patched btusb+btrtl load on HamDeck — rtl8761bu_fw loads
+      (fw 0xdfc6d922, same as SkyNet), mgmt registers + Powered;
+      RX proven same evening (Cricut-3016 via BR/EDR inquiry + LE adv
+      −64 dBm); ADV pairing completed same evening — Bonded+Connected,
+      UHID keyboard/mouse created (two connect instances 23:32/23:34;
+      typing verified same evening after ADV power-cycle
+      (clean disconnect → auto-reconnect). USB HID
       keyboards meanwhile (2.4G now; Cardputer ADV as USB HID planned).
+      Blueman GUI installed via llvmpipe wrapper + user .desktop
+      override (stock launch dies on Mali-G31 GL like Cheese;
+      manager also needs blueman-applet running or it exits —
+      applet wrapped + autostart persisted).
 - [ ] **Same kernel rebuild also needs `CONFIG_USB_SERIAL_CH341`:**
       CHIRP (installed, runs) can't see the CH340 programming cable
       (1a86:7523 enumerates, no driver: not in config, no ch341.ko).
@@ -286,6 +322,17 @@ proof 2026-12-22; PLL warning benign — see stick bullet below).
       opens at 460800 (AMBE baud). First physical FTDI device tested —
       works as predicted from module presence. AMBE protocol handshake
       untested (needs proper DVSI framing / D-Star software).
+- [x] RG35xxSDR local dongle FIXED (2026-12-22): bundled patched
+      rtl_tcp from v1.1.0 release zip installed at BOTH
+      ~/RG35xxSDR/rtlsdr/bin/ and build/pc/rtlsdr/bin/ (app chdirs
+      to exe dir — the latter is the path it stats); dvb_usb_rtl28xxu
+      blacklisted so the kernel doesn't claim the dongle first.
+      FM audio verified playing through rk817 speaker.
+- [x] RG35xxSDR local-dongle path fixed (2026-12-22): installed the
+      app's bundled patched rtl_tcp (v1.1.0 release zip →
+      ~/RG35xxSDR/rtlsdr/bin/rtl_tcp, custom -l flag verified) +
+      blacklisted dvb_usb_rtl28xxu (kernel claim raced libusb).
+      Gqrx works via gr-osmosdr (SoapyOsmoSDR probe crashes — unused).
 - [x] FNIRSI 2C53P scope: USB-C is **charge-only** — powered on with a
       known data cable, zero USB attach events in kernel log (not a
       driver gap; no data transceiver active). Standalone instrument,
@@ -324,17 +371,92 @@ proof 2026-12-22; PLL warning benign — see stick bullet below).
       ThumbDV/AMBE-server client in this version). Softphone path =
       BlueDV client (Windows/Android) → AMBEServer on HamDeck;
       hotspot path = MMDVM modem board + MMDVMHost + gateways.
+- [x] **DroidStar replaces AMBEServer/BlueDV path (2026-12-23):**
+      previous config on hold — `ambeserver.service` disabled
+      (re-enable: `systemctl enable --now ambeserver`;
+      ircddbgatewayd/MMDVMHost are bare binaries, no units).
+      DroidStar (nostar, Qt6 C++ multi-mode DV client:
+      DMR/D-STAR/YSF/P25/NXDN/M17) built natively on HamDeck:
+      apt qt6-base-dev + qt6-base-private-dev +
+      qt6-declarative-dev + qt6-multimedia-dev +
+      qt6-serialport-dev (6.8.2), cmake Release -j3 (~25 min on
+      A35). Two local patches (saved as
+      scripts/droidstar-qt68-build.patch): drop CorePrivate from
+      find_package (Android-only upstream), port audioengine
+      capture to the Qt 6.8 readyRead pull model + QSpan include
+      (upstream uses the Qt>=6.9 callback start()). Installed
+      /usr/local/bin/DroidStar + desktop entry + IceWM Ham Radio
+      menu entry; first launch clean and stays up. ThumbDV on
+      /dev/ttyUSB0 (ark already in dialout, ModemManager
+      inactive). DMR ID on file with Jamie — enter in GUI with
+      callsign/master/talkgroup. First live test (2026-12-23
+      evening, BM_3102 TG91): RX peaks heavily clipped, quiet
+      parts readable — cause is DroidStar AGC overshoot (gain
+      normalizes to 30000 with up to 50× gain, clamps ±32760);
+      fix = uncheck AGC in GUI (agcBox, on by default), adjust
+      volume after. TG91 audio only flows after TX: TG91 is a
+      dynamic TG for client connections (15-min timeout, USA
+      masters) — simplex hotspots get auto-static instead, which
+      is why radio+hotspot felt continuous. Fix = add TG91 as
+      Static in BrandMeister selfcare. RESOLVED (2026-12-24):
+      set ESSID=7 in DroidStar (his existing BM ESSID-7 profile)
+      — TG91 conversation now flows without TX-linking. Longer
+      TX = longer audio window had confirmed dynamic linking
+      worked as designed. (AGC uncheck fix not yet confirmed.)
+- [x] **DroidStar TX starvation + freeze (2026-12-24):** TX sent
+      exactly 1 DMRD frame then starved — root cause was PulseAudio
+      holding a stale Meteor card handle after the Dec23 hub
+      replug (PA source delivered zero frames; parec 0 bytes, ALSA
+      ghost card7). `systemctl --user restart pulseaudio` fixed
+      capture (349 KB/5 s). PA lesson: restart PA after replugging
+      USB audio devices. Residual RX behavior with PA fixed: TX
+      works, reply over plays (~3 s), then drops per-over even
+      with the IdleState start_playback patch (installed;
+      scripts/droidstar-qt68-build.patch now includes it) —
+      BM-side withholding (dynamic TG, no static set) vs RX stall
+      unresolved; tcpdump showed healthy login/pings with zero
+      DMRD after the first over. ESSID=None works for TX+reply;
+      ESSID=7 statics were never actually set (proper fix: BM
+      Sysop Dashboard per-device Static Talkgroups, TODO).
+      Reconnect also collapses the window to 1x1 (app survives;
+      restore via wmctrl/xdotool). **FREEZE ~15:05:** scrambled
+      screen → total hang (no ping), power-cycle recovery, clean
+      boot, no btrfs damage, previous journal lost, pstore empty.
+      Suspect: three-way vdd_logic voltage fighting under load
+      (cpufreq -16, GPU devfreq -22, dmc -22, bus fails — same
+      rail). Mitigation applied: CPU pinned 1008000
+      (scaling_min=max; runtime only, re-pin after reboot).
+      TODO kernel: panfrost clock-only OPP (drop mali-supply
+      voltage requests) before heavy DroidStar use.
 - [ ] Future ideas (2026-12-22): MeshCore on Cardputer ADV + external
       LoRa module, BLE companion via a working BT dongle; USB/BT weather
       sensors (BME280-class) logged + local web summary; GPS puck
       (gpsd already installed via gpredict) for sensor/tracker position;
       phone internet in field (WiFi hotspot works today; Android USB
-      tether via built-in RNDIS; iPhone USB needs ipheth — not set);
+      tether via built-in RNDIS; iPhone USB needs ipheth — not set;
+      USB test 2026-12-22: enumerates 05ac:12a8, no iface — confirmed
+      for next rebuild);
       RepeaterBook CSV → CHIRP channel writes (CH340 now works);
       dmrconf not in trixie repos (source build if DMR CPS needed);
       fldigi already covers CW/RTTY/PSK decoding; QSSTV for SSTV with
       camera snapshots; Cardputer ADV mic/speaker over USB needs custom
       UAC firmware (stock = HID+CDC only).
+- [ ] OBD-II test (2026-12-22): VeePeak OBDCheck BLE+ in 2002 Miata —
+      scan/record GATT services first (bluetoothctl/bleak), then
+      python-obd (pip) + bleak ASYNC ELM327 session (RPM/coolant/VIN).
+      BLE range: HamDeck near the car.
+- [ ] **GuitarDeck idea (2026-12-22):** Waveshare PocketTerm35 +
+      CM4 (4GB) as sister project — physical keyboard + touchscreen
+      (no OSK needed), but carry over panning-toggle (now output-
+      agnostic), HamDeck Tools, dumb-ham/tinysa-dumb, ham-audio;
+      guitar use: amp modeling (Guitarix), tuner/metronome, backing
+      tracks, camera snapshots for gear/chords.
+- [ ] DSP audio chain idea (2026-12-22): FT-817 audio in (CM108) →
+      HamDeck DSP for narrow-CW listening / noise reduction (fldigi
+      filters first; sox/Carla+CALF; RNNoise via PA ladspa) → speaker
+      (wired or BT A2DP once dongle works — pulseaudio-module-
+      bluetooth installed, A2DP sink stock; latency caveat for TX
+      monitoring). Pico offline-DSP box unnecessary if HamDeck DSP fits.
       Headset mic verified direct-ALSA (`Capture MIC Path`=Hands Free
       Mic, arecord hw:0,0 RMS>0) but the PulseAudio source records
       digital silence (PA path mapping) — radio apps should use ALSA
@@ -413,9 +535,56 @@ proof 2026-12-22; PLL warning benign — see stick bullet below).
       (Programs menu / `hamdeck-tools`): audio routing, radio apps,
       analyzer helpers, probes, panning + joypad-mouse toggles, with
       live status readouts (sink/source/mic path/screen/service).
-- [ ] Panfrost GL follow-up rebuild: `DRM_PANFROST=m` + `MALI_BIFROST=m`
-      A/B via modprobe blacklist (see docs/KERNEL-REBUILD-PLAN.md) —
-      hardware GL for Cheese/pavucontrol/Firefox instead of llvmpipe.
+- [x] **Panfrost kernel fix DONE (2026-12-23, v3 full rebuild):**
+      root cause was BSP `devfreq_cooling.c` NULL `power_ops` deref
+      (shared ops mutated by rockchip_dmc; see KERNEL-REBUILD-PLAN.md
+      static diagnosis). Tree commits: devfreq_cooling guards,
+      panfrost skip cooling registration, panfrost IRQ byname
+      uppercase fallback (DTB names GPU/MMU/JOB vs lowercase
+      lookups). Config: PANFROST=m + MALI_BIFROST=m + USB_IPHETH=m
+      (loads ✓) + CH341=m + BT cherry-picks folded in. Result:
+      panfrost initializes (`Initialized panfrost 1.1.0` minor 1, no
+      oops); EGL surfaceless renderer = Mali-G31 (Panfrost) ✓ after
+      restoring Mesa EGL/GLES sonames (were symlink-hijacked to
+      libMali; reinstall libegl-mesa0/libegl1/libgles1/libgles2).
+      Default boot now panfrost (kbase blacklisted in
+      `/etc/modprobe.d/blacklist-kbase.conf`); kbase A/B boot PASS
+      too (rk915 WiFi ✓ vermagic CRC, joypad/IceWM ✓). Backups:
+      `~/kernel-backup/Image.v1-pre-v3` + `modules-pre-v3.tgz`,
+      `egl-symlinks-pre-mesa.txt`. GPU clock stuck at 200 MHz
+      (lowest OPP, 950 mV): `cur_freq` + `trans_stat` show zero
+      successful transitions — governor ramp attempts fail at
+      `_set_opp_voltage -22` on the `vdd_logic` regulator and the
+      OPP core aborts before changing the clock. Minimum-power
+      point (negligible battery impact), ⅓ peak clocks.
+- [ ] X11 GLX hardware accel with panfrost: BLOCKED at Mesa loader
+      layer — Xorg modesetting on VOP card0 can't pair with panfrost
+      renderD129 (platform devices, no PCI matching); glamor
+      eglInitialize fails, GLX falls back to llvmpipe (wrappers
+      unchanged, desktop otherwise identical). Next path if wanted:
+      Wayland compositor with multi-GPU render (weston/wlroots) on
+      renderD129 + Xwayland. GPU driver switch = swap blacklist
+      file + EGL provider (panfrost↔Mesa EGL, kbase↔libMali
+      symlinks).
+- [x] Plain GL apps launch without wrappers (2026-12-23):
+      `glxgears` plain ran 58 FPS @ vsync; `cheese`/`pavucontrol`
+      plain start clean (Mesa GLX auto-falls back to drisw llvmpipe
+      instead of the old fatal DRI3 fail). Install software
+      normally — wrappers still work but are no longer required.
+      Caveat: apps that hard-require hardware GL may still refuse
+      llvmpipe by name.
+- [x] User app test sweep (2026-12-23): Cheese ✓, GoodVibes ✓,
+      ImageMagick ✓, Tilp ✓ launch/render plain (no wrappers).
+      Volume Control: transient failure dialog right after boot
+      (PA not ready yet), works after relaunch once PA is up.
+      Blueman root cause was login autostart: the startx/
+      icewm-session login ignores XDG autostart
+      (~/.config/autostart) — fixed with ~/.icewm/autostart
+      (blueman-applet + onboard; scripts/icewm-autostart.sh).
+      ADV bonded reconnect works but may need a wait after boot/
+      ADV power before HID enumerates. Vim: menu entry existed
+      with no vim binary (only vi/nano) — installed vim 9.1,
+      xterm launch + edit + quit verified.
 - [x] **Kernel rebuild DONE (2026-12-21):** arkos.bsp.5.10 + Linaro 6.3.1,
       baseline config + `USB_SERIAL_CH341=m` only delta (BT_MGMT loop
       closed: mgmt unconditional in BSP, clone dongle init is the BT
@@ -434,6 +603,11 @@ proof 2026-12-22; PLL warning benign — see stick bullet below).
 - [x] FT-817 DIY interface: CP2104 CAT → ttyUSB0 via cp210x ✓ + CM108
       audio ✓ — full CAT+audio works today (flrig-ready at FT-817
       38400 baud when radio connected).
+- [x] J5Create USB-C dock: hub + Alcor card-reader enumerate ✓
+      (mouse/keyboard work through dock→hub chain), but HDMI is dead —
+      dock video presents as USB-C **Billboard** device (DP Alt-Mode
+      failure; dwc2 has no DP), DRM still DSI-1 only. No Ethernet/audio
+      functions on this dock unit.
 - [x] uBitX v6 interface (2026-12-21): CAT presents as CH340 (1a86:7523,
       Raduino Nano clone) → enumerates, driver=none, no tty — same
       CH341 kernel gap. Analog audio path (3.5mm) unaffected/tested
@@ -449,5 +623,132 @@ proof 2026-12-22; PLL warning benign — see stick bullet below).
       constantly scrolling), and narrowband IQ stdev ~0.5 with no
       signal/antenna is just quantization. Proper test = rtl_power
       spectrum / demod with antenna. Blog V4 still a fine upgrade.
+      HamDeck itself verified 2026-12-22: FM scan peaks 23.1 dB
+      (106.9 MHz) with antenna attached — no kernel rebuild needed
+      for RTL-SDR.
 - [ ] `apt upgrade` — only after a full card backup (expansion gives
       room now; btrfs corruption history says backup first).
+- [x] On-screen keyboard fallback (2026-12-22): no touchscreen hardware
+      (no digitizer in DTB or input list — stock OSK was gamepad-driven).
+      Squeakboard is Wayland-only (N/A on X11/IceWM); onboard installed
+      (stick-click operated; autostart/menu toggle TBD after
+      usability check — matchbox-keyboard is the lighter fallback).
+      Select (code 704) toggles onboard via D-Bus ToggleVisible
+      (onboard 1.4.1 CLI has no --show/--hide) — verified both
+      directions; stick speed eased (max 5 / deadzone 350).
+
+## Next-phase ideas (2026-12-22)
+
+- [ ] Holiday radio tests: FT-817 live (flrig CAT @38400 via CP2104,
+      audio levels via pavucontrol monitors, WSJT-X FT8 decode with
+      real antenna; governor=performance for the session, jt9 present).
+      FT8 decode should fit easily (Pi-3-class proven; burst ~1–2 s/core
+      per 15 s cycle). Then (tr)uSDX/uBitX/G106 CAT retests post-CH341,
+      Dire Wolf packet via FT-817 interface, QSSTV RX/TX.
+- [ ] Cardputer ADV as multifunction peripheral (custom firmware idea):
+      USB today gives HID keyboard/mouse + CDC serial ✓; mic/speaker
+      sharing needs custom TinyUSB UAC firmware (not stock). Transport
+      options: BLE HID (keyboard/mouse — needs working BT dongle on
+      HamDeck), BLE GATT/UART service (GPS/sensor telemetry), WiFi UDP
+      (audio + telemetry — no dongle needed, recommended first), LE
+      Audio/HFP for voice (hardest). LoRa cap GPS → gpsd via ADV bridge.
+- [ ] Sensor array: BME280-class (temp/humidity/pressure) on ADV GPIO
+      or USB; logged on HamDeck + tiny local web summary; GPS puck
+      (gpsd already present) for position on all apps.
+- [ ] SDRg35xx port experiment (see SDRg35xx candidate note near
+      the RG35xxSDR port candidate): Go decoder-suite SDR; evening
+      port (input remap, fb0/tty launch) if the decoder wish-list
+      outgrows WSJT-X/fldigi/Gqrx + QSSTV/Dire Wolf.
+- [ ] **Kernel v4 voltage fix (before heavy DroidStar use):**
+      freeze 2026-12-24 (scrambled screen → total hang) suspected
+      from three-way vdd_logic regulator fighting (cpufreq -16,
+      GPU devfreq -22, dmc -22). Interim: CPU pinned 1008000
+      (runtime only, re-pin after reboot). Proper fix: panfrost
+      clock-only OPP (drop mali-supply voltage requests in
+      panfrost_devfreq_target/_set_opp_voltage, or DTB removal of
+      mali-supply/opp-microvolt); consider DMC/bus devfreq voltage
+      abstinence. See freeze bullet under DroidStar follow-ups.
+- [ ] **BrandMeister static TG91:** log in at brandmeister.network
+      dashboard → select/create your hotspot device → Sysop
+      Dashboard Static Talkgroups (TS1) add 91 → set DroidStar
+      ESSID + device password to match that device profile.
+      Goal: TG91 audio flows continuously (listen-first, TX in
+      gaps) instead of dynamic-TG per-TX linking. Docs:
+      help.brandmeister.network/repeaters/sysop-dashboard/static-talkgroups
+- [ ] **FNIRSI 2C53P USB storage test:** scope has a mode exposing
+      storage over USB for sharing waveform images. Plug in via
+      data cable, enable storage mode on the scope, check
+      lsusb/lsblk for mass-storage device, mount read-only, list
+      files. (Scope previously charge-only on USB-C.)
+- [ ] **New MCU board enumeration test:** fourth board found
+      2026-12-24 (identity TBD on plug-in; S2 Mini ttyACM0 ✓,
+      Wemos D1 CH340 ttyUSB1 ✓ after reseat, PyRuler ttyACM0 ✓
+      from earlier sessions).
+- [ ] **FNIRSI captures → AI waveform evaluation:** 2C53P storage
+      mode exposes waveform screenshots over USB; pull captures to
+      HamDeck and use AI (local vision model / agent) to read and
+      evaluate waveforms (ringing, overshoot, duty, timing).
+      Pairs with the USB-storage test above.
+- [ ] **Cardputer ADV GNSS/LoRA data path (research first):**
+      add serial in/out in ADV firmware for the GNSS/LoRA HAT
+      (CapLora1262) alongside its keyboard function, plus a
+      standard Linux-side reader (serial/BLE/UDP) feeding
+      HamDeck apps: GNSS time/date sync (set HamDeck clock),
+      location (gpsd/apps), LoRA packet sharing with the mesh
+      work. Research existing ADV/LoRA/GNSS firmware + Linux
+      daemon examples in the wild before writing our own.
+- [x] **Inland Arduino clone = CW keyer board (2026-12-24):**
+      CP2102 bridge (10c4:ea60) enumerated before the hub tripped —
+      CP210x driver is present in the v3 kernel, bridge is usable
+      with the handheld. Board carries Jamie's own keyer firmware
+      with a CW key wired to it. The trip was ensemble load, not
+      necessarily a fault: baseline devices already declare
+      ~1.09 A (BT dongle alone 500 mA declared) on an unpowered
+      hub chain; adding the keyer board cascaded hub disconnects
+      (BT/Meteor/FTDI/mouse/kbd all dropped in dmesg, no tty node
+      established). Remedy: powered hub (5 V/2–3 A, plus switch
+      per port); retest keyer via ttyUSBx on powered hub. All
+      baseline devices recovered after removal. (Unrelated to
+      the 15:05 freeze, which predates this board.)
+
+## HamDeck use cases (skeleton, 2026-12-22)
+
+Status: [ready] works today · [next] needs live test · [idea] future project.
+
+- [ready] **Field antenna tuning** — NanoVNA + dumb-ham SWR sweeps
+  (color-coded limits, center/span presets, no PC needed)
+- [ready] **Bench RF analysis** — TinySA via Saver + tinysa-dumb band
+  scope (160m–70cm presets, live mode); Saleae Logic via PulseView
+- [next] **HF digital modes** — FT-817 interface (CP2104 CAT + CM108
+  audio) → WSJT-X/FLDigi decode with real antenna (FT8 first)
+- [next] **Analog CW listening / DSP** — radio audio in (CM108/rk817)
+  → fldigi narrow filters / sox bandpass / Carla → speaker
+  (wired now, BT A2DP after dongle backport)
+- [next] **Voice operating (FM/SSB)** — headset mic (direct ALSA) or
+  CM108 interface; VOX PTT on unmodified rigs, CAT PTT via flrig
+- [idea] **Packet radio** — Dire Wolf soundcard TNC via CM108 +
+  Kenwood-style cable to handhelds; FT-817 interface as test bench
+- [idea] **SSTV** — QSSTV RX/TX with Minolta camera snapshots as images
+- [next] **DV internet voice** — DroidStar (installed 2026-12-23,
+  replacing the AMBEServer/BlueDV-on-Windows path, now on hold) +
+  ThumbDV; DMR/D-STAR/Fusion live test pending GUI config
+- [ready] **Online SDR listening** — RG35xxSDR (streaming receivers +
+  local dongle FM ✓) and Firefox WebSDR (blank-start, DDG, strict TP)
+- [next] **Satellite / astro fieldwork** — Gpredict (TLEs, gpsd),
+  KStars skychart; rig Doppler via hamlib/flrig once radio tests pass
+- [ready] **MCU bench & hacking** — serial consoles (ESP32-S3 ×2,
+  RP2040 ×2, SAMD21 ×2), Trinket flashing (avrdude), Debug Probe
+  (CDC + CMSIS-DAP), CH340 boards post-rebuild
+- [ready] **Calculator file transfer** — Casio mass storage,
+  TI-84 C/Silver via tilp2 DirectLink
+- [next] **Walkie-talkie programming** — CHIRP + RepeaterBook CSV
+  geo-sorted by gpsd position → channel writes over CH340/CP210x
+  cables; DMR codeplugs need dmrconf source build
+- [idea] **ADV multifunction node** — Cardputer ADV as keyboard/mouse
+  (accel), LoRa/MeshCore node, GPS bridge (LoRa cap), weather-sensor
+  GPIO frontend; transports: USB today, WiFi UDP next, BLE later
+- [idea] **Position & weather** — GPS puck → gpsd (Gpredict/KStars/
+  sensor logs); BME280-class sensors logged + tiny local web summary
+- [ready] **Field internet** — home WiFi, phone hotspot (join tested),
+  Android USB tether (RNDIS built-in, untested); iPhone USB needs
+  ipheth in next kernel build

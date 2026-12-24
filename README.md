@@ -61,7 +61,7 @@ All 186 clone DTBs in arkos4clone disable the eMMC host
   iterations that never fired — see HOW doc for why).
 - `logs/` — `probe2.txt` (pre-overlay: no eMMC), `probe3.txt` (overlay
   works, factory DTB captured), `probe4.txt` (rk915 SIGBUS + SDIO fn :1/:2).
-- `wifi/example-WiFi.nmconnection` — preseeded home WiFi (local repo only;
+- `wifi/att7ekx62b.nmconnection` — preseeded home WiFi (local repo only;
   contains the WPA PSK — do not push this repo to a public remote as-is).
 - `docs/HOW-WE-GOT-THE-DTB.md` — full narrative incl. dead ends.
 - `docs/TESTING.md` — open test checklist (wizard, sticks, SSH, BT fn2…).

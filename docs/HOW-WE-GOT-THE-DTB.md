@@ -5,7 +5,7 @@ Narrative of the 2026-12-17 debugging session. Dates/times CST.
 ## Starting point
 
 XF40H boots stock EmuELEC from internal eMMC. It appears on the LAN
-(`192.168.1.x`) but SSH/23/80/445/8080 are all closed — no remote shell,
+(`192.168.1.XXX`) but SSH/23/80/445/8080 are all closed — no remote shell,
 so the EmuELEC DTB on eMMC couldn't be copied off directly. The clone
 DTB-screen problem: several (d)ArkOS4Clone builds went dark after splash.
 

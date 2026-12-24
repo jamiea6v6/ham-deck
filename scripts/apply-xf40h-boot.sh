@@ -28,9 +28,9 @@ sudo cp "$REPO/boot/boot.ini" "$MNT/boot.ini"
 sudo systemctl --root="$ROOT" disable firstboot.service || true
 # WiFi preseed + SSH enable (manual symlink: systemctl --root chroot
 # update-rc.d fails with Exec format error on the x86 host).
-sudo cp "$REPO/wifi/example-WiFi.nmconnection" \
-  "$ROOT/etc/NetworkManager/system-connections/example-WiFi.nmconnection"
-sudo chmod 600 "$ROOT/etc/NetworkManager/system-connections/example-WiFi.nmconnection"
+sudo cp "$REPO/wifi/YOUR_SSID.nmconnection" \
+  "$ROOT/etc/NetworkManager/system-connections/YOUR_SSID.nmconnection"
+sudo chmod 600 "$ROOT/etc/NetworkManager/system-connections/YOUR_SSID.nmconnection"
 sudo ln -sfn /lib/systemd/system/ssh.service \
   "$ROOT/etc/systemd/system/multi-user.target.wants/ssh.service"
 sudo sync
